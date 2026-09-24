@@ -1,0 +1,49 @@
+body {
+  background-color: #050815;
+}
+
+.glass-panel {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 0 40px rgba(15, 23, 42, 0.9);
+}
+
+.gradient-text {
+  background: linear-gradient(to right, #06b6d4, #8b5cf6, #10b981);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.scan-line {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(56, 189, 248, 0.7),
+    transparent
+  );
+  opacity: 0.7;
+  animation: scan 1.8s linear infinite;
+}
+
+@keyframes scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}

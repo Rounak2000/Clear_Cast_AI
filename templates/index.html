@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en" style="scroll-behavior: smooth;">
+
+<head>
+  <meta charset="utf-8" />
+  <title>News Category Detector AI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { cyan: "#06b6d4", violet: "#8b5cf6", emerald: "#10b981" },
+          },
+          boxShadow: { glow: "0 0 40px rgba(56,189,248,0.35)" },
+          fontFamily: { sans: ["system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"] },
+        },
+      },
+    };
+  </script>
+  <!-- Link to External CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="min-h-screen text-slate-100 font-sans">
+  <div class="pointer-events-none fixed inset-0 opacity-60 -z-10">
+    <div class="absolute -top-40 -left-32 h-80 w-80 rounded-full bg-brand-cyan/20 blur-3xl"></div>
+    <div class="absolute -bottom-40 -right-32 h-80 w-80 rounded-full bg-brand-violet/25 blur-3xl"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(15,23,42,0.9),transparent_65%)]"></div>
+  </div>
+  <div class="relative min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 border-b border-white/5 bg-[#050815]/80 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-8 relative">
+        <div class="flex items-center">
+          <img src="{{ url_for('static', filename='photos.png') }}" alt="Clear Cast AI Logo"
+            class="h-12 md:h-20 w-50 object-contain drop-shadow-[0_0_15px_rgba(6,182,212,0.3)]" />
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" class="md:hidden text-slate-300 hover:text-brand-cyan focus:outline-none p-2">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+
+        <nav class="hidden items-center gap-6 text-sm text-slate-300 md:flex">
+          <a href="#overview"
+            class="transition hover:text-brand-cyan hover:underline/30 cursor-pointer outline-none">Overview</a>
+          <a href="#how-it-works"
+            class="transition hover:text-brand-cyan hover:underline/30 cursor-pointer outline-none">How it works</a>
+          <a href="#developers"
+            class="transition hover:text-brand-cyan hover:underline/30 cursor-pointer outline-none">Developers</a>
+
+          <span
+            class="inline-flex items-center gap-2 rounded-full border border-brand-cyan/40 bg-brand-cyan/10 px-3 py-1 text-xs font-medium text-brand-cyan shadow-glow">
+            <span class="relative flex h-1.5 w-1.5">
+              <span
+                class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            </span>
+            AI Powered Multi-Category Detector
+          </span>
+        </nav>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobileMenu"
+        class="hidden md:hidden absolute w-full left-0 top-full bg-[#050815]/95 border-b border-white/10 backdrop-blur-xl shadow-lg">
+        <div class="flex flex-col gap-4 px-6 py-5 text-sm text-slate-300">
+          <a href="#overview" class="mobile-link transition hover:text-brand-cyan font-medium">Overview</a>
+          <a href="#how-it-works" class="mobile-link transition hover:text-brand-cyan font-medium">How it works</a>
+          <a href="#developers" class="mobile-link transition hover:text-brand-cyan font-medium">Developers</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <section id="overview" class="mx-auto flex max-w-6xl flex-col px-4 pb-16 pt-10 md:px-8 md:pt-14">
+        <div>
+          <div
+            class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-slate-300 backdrop-blur">
+            <span
+              class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-300">New</span>
+            <span class="text-xs text-slate-300">Paste screenshots, classify breaking stories in seconds.</span>
+          </div>
+          <div class="mt-5 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div class="max-w-2xl">
+              <h1 class="text-3xl font-semibold tracking-tight text-slate-50 md:text-4xl lg:text-5xl">
+                Turn images into <span class="gradient-text">categorized news &amp; insights</span> instantly.
+              </h1>
+              <p class="mt-3 max-w-xl text-sm leading-relaxed text-slate-400 md:text-base">
+                Drag in a screenshot, tweet, or article image. Clear Cast AI extracts text, and topics, then classifies
+                it across Business, Tech, Sports, Politics and more.
+              </p>
+            </div>
+            <div class="mt-2 flex gap-4 text-xs text-slate-300 md:mt-0">
+              <div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
+                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Processing Time</p>
+                <p id="latencyValue" class="mt-1 text-lg font-semibold text-emerald-300">-</p>
+                <p class="text-[11px] text-slate-500">actual end-to-end latency</p>
+              </div>
+              <div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur">
+                <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Supported Inputs</p>
+                <p class="mt-1 text-lg font-semibold text-brand-cyan">Images</p>
+                <p class="text-[11px] text-slate-500">screenshots, photos, social posts</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="uploadCard"
+          class="group relative mt-8 flex flex-col items-center justify-center overflow-hidden rounded-3xl border-2 border-dashed border-slate-700/70 bg-gradient-to-br from-slate-900/90 via-slate-900/70 to-slate-900/40 px-6 py-10 text-center transition-all duration-300 hover:border-brand-cyan/60 hover:bg-slate-900/80 shadow-[0_0_40px_rgba(15,23,42,0.9)]">
+          <div
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.18),transparent_55%),radial-gradient(circle_at_bottom,_rgba(16,185,129,0.18),transparent_55%)] mix-blend-screen opacity-75">
+          </div>
+          <div id="dropzoneContent" class="relative z-10 flex flex-col items-center gap-5 cursor-pointer w-full">
+            <div
+              class="flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900/90 text-brand-cyan shadow-glow ring-1 ring-brand-cyan/40">
+              <span class="text-2xl">🖼️</span>
+            </div>
+            <div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-50 md:text-xl">Drop an image to classify</h2>
+              <p class="mt-1 text-xs text-slate-400 md:text-sm">
+                Drag &amp; drop screenshots, article images, or social snaps.<br class="hidden md:block" />We&apos;ll
+                instantly turn them into categorized news &amp; insights.
+              </p>
+            </div>
+            <div
+              class="mt-2 flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium text-slate-400 md:text-xs">
+              <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">JPEG</span>
+              <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">PNG</span>
+              <span class="rounded-full border border-white/10 bg-white/5 px-3 py-1">WEBP</span>
+              <span class="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-emerald-300">up to
+                10MB</span>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+              <button id="selectButton" type="button"
+                class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-emerald px-5 py-2.5 text-xs font-semibold text-slate-950 shadow-glow transition hover:brightness-110">
+                <span>⬆</span><span>Select Image / Photo</span>
+              </button>
+            </div>
+          </div>
+          <div id="previewContent"
+            class="hidden relative z-10 flex flex-col items-center gap-5 w-full max-w-2xl mx-auto text-center">
+            <h2 class="text-lg font-semibold text-slate-50">Image Selected</h2>
+            <div class="w-full h-64 bg-slate-950/60 rounded-xl border border-white/10 p-2 flex justify-center mx-auto">
+              <img id="prePredictImage" class="max-h-full max-w-full object-contain rounded-lg" />
+            </div>
+            <div class="flex flex-row justify-center gap-4 mt-2 w-full">
+              <button id="cancelPredictBtn" type="button"
+                class="inline-flex items-center gap-2 rounded-full border border-slate-600 bg-slate-900/80 px-8 py-3 text-sm font-medium text-slate-300 transition hover:bg-slate-800">
+                Cancel
+              </button>
+              <button id="predictNowBtn" type="button"
+                class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-emerald px-8 py-3 text-sm font-bold text-slate-950 shadow-glow transition hover:brightness-110">
+                ⚡ Predict Category
+              </button>
+            </div>
+          </div>
+        </div>
+        <input id="fileInput" type="file" accept="image/*" class="hidden" />
+        <div id="errorBox"
+          class="mt-4 hidden max-w-lg mx-auto rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-50 text-center">
+        </div>
+
+        <div id="resultsWrapper" class="mt-8 hidden grid gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1.7fr)]">
+          <div class="glass-panel relative overflow-hidden rounded-3xl">
+            <div class="relative flex h-full flex-col">
+              <div class="relative overflow-hidden rounded-3xl border-b border-white/10 bg-slate-950/70">
+                <div id="previewWrapper"
+                  class="flex h-64 items-center justify-center bg-slate-950/60 text-slate-500 md:h-72"></div>
+              </div>
+              <div class="flex flex-1 flex-col gap-3 p-4 md:p-5">
+                <div class="flex flex-col gap-1">
+                  <span class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">AI Processing
+                    Status</span>
+                  <div class="flex items-center gap-2 text-sm text-slate-200">
+                    <span id="statusIcon" class="h-2.5 w-2.5 rounded-full bg-slate-500"></span>
+                    <span id="statusText">Waiting...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="glass-panel rounded-3xl p-4 md:p-6">
+            <div class="flex flex-col gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Predicted Category</p>
+                <h2 id="headlineText" class="mt-1 text-2xl font-semibold leading-snug text-brand-cyan">-</h2>
+              </div>
+              <div id="categoryChips" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="mt-5">
+              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Category Confidence</p>
+              <div id="confidenceList" class="mt-3 space-y-2.5">
+                <p class="text-xs text-slate-500">Waiting for prediction...</p>
+              </div>
+            </div>
+            <div class="mt-6">
+              <div class="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">Extracted News Text (OCR)
+                </p>
+                <p id="summaryText"
+                  class="mt-2 text-sm leading-relaxed text-slate-200 whitespace-pre-wrap max-h-40 overflow-y-auto">-</p>
+              </div>
+            </div>
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <button id="resetButton" type="button"
+                class="inline-flex items-center gap-2 rounded-full border border-slate-600/70 bg-slate-900/80 px-4 py-2 text-xs font-medium text-slate-100 transition hover:border-slate-400 hover:bg-slate-900">
+                🔁 Upload Another Image
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="how-it-works" class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24 border-t border-white/10 mt-10">
+        <div class="text-center mb-16">
+          <h2 class="text-3xl font-semibold tracking-tight text-slate-50 md:text-4xl">
+            Behind the Magic: <span class="gradient-text">How Clear Cast AI Works</span>
+          </h2>
+          <p class="mt-4 text-slate-400 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+            Our system goes beyond simple text recognition. We combine advanced Optical Character Recognition (OCR) with
+            a custom Hybrid Machine Learning architecture to ensure maximum accuracy in classifying news and insights.
+          </p>
+        </div>
+        <div class="grid gap-8 md:grid-cols-3">
+          <div
+            class="glass-panel p-8 rounded-3xl relative overflow-hidden group hover:border-brand-cyan/50 transition-colors">
+            <div
+              class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-cyan/10 blur-2xl group-hover:bg-brand-cyan/20 transition-all">
+            </div>
+            <div
+              class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-cyan/20 text-brand-cyan font-bold text-xl border border-brand-cyan/40 mb-6 shadow-glow">
+              1</div>
+            <h3 class="text-lg font-semibold text-slate-100 mb-3">Image to Text (OCR)</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              When you upload a news clipping or screenshot, our backend uses <strong>Tesseract OCR</strong> to scan the
+              visual content. It instantly reads and extracts all the hidden text flawlessly, preparing it for AI
+              analysis.
+            </p>
+          </div>
+          <div
+            class="glass-panel p-8 rounded-3xl relative overflow-hidden group hover:border-brand-violet/50 transition-colors">
+            <div
+              class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand-violet/10 blur-2xl group-hover:bg-brand-violet/20 transition-all">
+            </div>
+            <div
+              class="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-violet/20 text-brand-violet font-bold text-xl border border-brand-violet/40 mb-6 shadow-[0_0_30px_rgba(139,92,246,0.3)]">
+              2</div>
+            <h3 class="text-lg font-semibold text-slate-100 mb-3">Hybrid AI Classification</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              The text goes through a unique "double-check" system. A Machine Learning model
+              (<strong>LinearSVC</strong>) analyzes the overall context, while a <strong>Keyword Scoring Engine</strong>
+              looks for strong evidence (e.g., "cricket" for Sports). Strong keywords automatically override ML to fix
+              any confusions!
+            </p>
+          </div>
+          <div
+            class="glass-panel p-8 rounded-3xl relative overflow-hidden group hover:border-emerald-500/50 transition-colors">
+            <div
+              class="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-emerald-500/10 blur-2xl group-hover:bg-emerald-500/20 transition-all">
+            </div>
+            <div
+              class="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 font-bold text-xl border border-emerald-500/40 mb-6 shadow-[0_0_30px_rgba(16,185,129,0.3)]">
+              3</div>
+            <h3 class="text-lg font-semibold text-slate-100 mb-3">Dynamic Result Generation</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Finally, the system calculates a <strong>Dynamic Confidence Score</strong> (a percentage showing how sure
+              the AI is). It then instantly displays the final News Category, the real-time confidence level, and the
+              full extracted text on your screen.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="developers" class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24 border-t border-white/10 mt-10">
+        <div class="text-center mb-16">
+          <h2 class="text-3xl font-semibold tracking-tight text-slate-50 md:text-4xl">
+            Meet the <span class="gradient-text">Developers</span>
+          </h2>
+          <p class="mt-4 text-slate-400 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+            The creative minds behind Clear Cast AI.
+          </p>
+        </div>
+
+        <div class="flex flex-col md:flex-row justify-center gap-10 items-center">
+          <!-- Developer 1 Card -->
+          <div
+            class="glass-panel p-8 rounded-3xl relative overflow-hidden group hover:border-brand-cyan/50 transition-colors w-full max-w-sm text-center">
+            <div
+              class="absolute -left-10 -top-10 h-32 w-32 rounded-full bg-brand-cyan/10 blur-2xl group-hover:bg-brand-cyan/20 transition-all">
+            </div>
+            <div
+              class="mx-auto h-36 w-36 rounded-full border-4 border-brand-cyan/30 overflow-hidden mb-6 shadow-[0_0_20px_rgba(6,182,212,0.2)]">
+              <img src="{{ url_for('static', filename='dev1.png') }}" alt="Developer 1"
+                class="w-full h-full object-cover">
+            </div>
+            <h3 class="text-2xl font-bold text-slate-50 mb-2">ROUNAK SINGHA</h3>
+            <p class="text-sm font-medium text-brand-cyan">Pre-final Year Student At JGEC</p>
+          </div>
+
+          <!-- Developer 2 Card -->
+          <div
+            class="glass-panel p-8 rounded-3xl relative overflow-hidden group hover:border-brand-violet/50 transition-colors w-full max-w-sm text-center">
+            <div
+              class="absolute -right-10 -bottom-10 h-32 w-32 rounded-full bg-brand-violet/10 blur-2xl group-hover:bg-brand-violet/20 transition-all">
+            </div>
+            <div
+              class="mx-auto h-36 w-36 rounded-full border-4 border-brand-violet/30 overflow-hidden mb-6 shadow-[0_0_20px_rgba(139,92,246,0.2)]">
+              <img src="{{ url_for('static', filename='dev2.jpeg') }}" alt="Developer 2"
+                class="w-full h-full object-cover">
+            </div>
+            <h3 class="text-2xl font-bold text-slate-50 mb-2">SUBROTO DEBNATH</h3>
+            <p class="text-sm font-medium text-brand-violet">Pre-Final Year Student At JGEC</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-white/10 bg-[#050815]/60 backdrop-blur-md mt-10">
+      <div class="mx-auto max-w-6xl px-4 py-8 md:px-8">
+        <div class="flex flex-col items-center justify-between gap-6 md:flex-row">
+          <div class="flex flex-col items-center gap-2 md:items-start">
+            <span class="text-xl font-bold tracking-tight text-slate-50">Clear Cast <span
+                class="text-brand-cyan">AI</span></span>
+            <p class="text-sm text-slate-400">
+              Built with <span class="text-brand-violet">♥</span> by <span class="font-semibold text-slate-200">Team 404
+                ExE</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-6 text-sm font-medium text-slate-400">
+            <a href="#" class="transition hover:text-brand-cyan hover:underline hover:underline-offset-4">Privacy
+              Policy</a>
+            <a href="#" class="transition hover:text-brand-cyan hover:underline hover:underline-offset-4">Terms of
+              Service</a>
+            <a href="#" class="transition hover:text-brand-cyan hover:underline hover:underline-offset-4">Contact</a>
+            <a href="https://github.com" target="_blank"
+              class="transition hover:text-brand-cyan hover:underline hover:underline-offset-4">GitHub</a>
+          </div>
+        </div>
+        <div class="mt-8 border-t border-white/5 pt-6 text-center md:text-left">
+          <p class="text-xs text-slate-500">&copy; 2026 Clear Cast AI. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Link to External JavaScript -->
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>
