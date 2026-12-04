@@ -65,22 +65,19 @@ The project uses a news article dataset containing **6,877 original articles**.
 
 After cleaning and preprocessing, approximately **6,849 articles** were retained.
 
-The dataset contains **14 news categories**, including:
+The dataset contains **10 news categories**, including:
 
 * ARTS & CULTURE
 * BUSINESS
 * POLITICS
-* RELIGION
 * SPORTS
 * TECH
 * WOMEN
-* ENTERTAINMENT
 * EDUCATION
 * ENVIRONMENT
 * COMEDY
 * SCIENCE
-* MEDIA
-* CRIME
+  
 
 The cleaned dataset contains the following main columns:
 
