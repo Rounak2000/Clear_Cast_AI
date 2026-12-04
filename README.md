@@ -1,4 +1,4 @@
-# 📰 News Category Detector
+# 📰 Clear_Cast_AI
 
 An AI-powered **News Category Detection System** that automatically identifies the category of a news article from a screenshot or image.
 
