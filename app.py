@@ -23,31 +23,6 @@ def home():
 # ============================================================
 
 CATEGORY_KEYWORDS = {
-    "WOMEN": {
-    "women empowerment": 5,
-    "women's rights": 5,
-    "gender equality": 5,
-    "violence against women": 5,
-    "women safety": 5,
-    "gender discrimination": 5,
-    "women leadership": 4,
-    "women entrepreneurs": 4,
-    "maternal health": 4,
-    "maternal mortality": 4,
-    "women's health": 4,
-    "sexual harassment": 4,
-    "domestic violence": 4,
-    "pregnancy": 3,
-    "pregnant": 3,
-    "maternity": 3,
-    "breastfeeding": 3,
-    "menstruation": 3,
-    "women": 1,
-    "woman": 1,
-    "female": 1,
-    "girl": 1,
-    "girls": 1
-},
 
     "BUSINESS": {
         "business": 5,
@@ -205,6 +180,56 @@ CATEGORY_KEYWORDS = {
         "planet": 7,
         "planets": 7
     },
+  "WOMEN": {
+    "women": 2,
+    "woman": 2,
+    "women's rights": 5,
+    "women empowerment": 5,
+    "gender equality": 5,
+    "gender discrimination": 5,
+    "women safety": 5,
+    "women education": 4,
+    "women leadership": 4,
+    "women entrepreneurs": 4,
+    "women athletes": 4,
+    "working women": 4,
+    "women workers": 4,
+    "women in politics": 5,
+    "women's health": 5,
+    "domestic violence": 5,
+    "sexual harassment": 5,
+    "workplace harassment": 5,
+    "rape": 4,
+    "molestation": 5,
+    "dowry": 4,
+    "child marriage": 5,
+    "maternal health": 4,
+    "maternity leave": 4,
+    "pregnancy": 2,
+    "menstrual health": 5,
+    "menstruation": 3,
+    "period poverty": 5,
+    "breast cancer": 3,
+    "female foeticide": 5,
+    "girl child": 4,
+    "girls education": 5,
+    "equal pay": 5,
+    "pay gap": 4,
+    "women activists": 4,
+    "women protesters": 4,
+    "women candidates": 4,
+    "female representation": 5,
+    "women reservation": 5,
+    "international women's day": 5,
+    "women welfare": 4,
+    "women development": 4,
+    "maternity benefits": 4,
+    "self help groups": 3,
+    "widow": 2,
+    "motherhood": 2,
+    "female workforce": 4,
+    "gender violence": 5
+   },
 
     "TECH": {
         "technology": 7,
@@ -254,7 +279,93 @@ CATEGORY_KEYWORDS = {
         "landslides": 8,
         "drought": 8,
         "global warming": 10
-    }
+    },
+        "ARTS & CULTURE": {
+        # Art and paintings
+        "art": 5,
+        "arts": 5,
+        "artist": 6,
+        "artists": 6,
+        "painting": 7,
+        "paintings": 7,
+        "painter": 6,
+        "sculpture": 7,
+        "sculptures": 7,
+        "portrait": 5,
+        "gallery": 6,
+        "museum": 6,
+        "exhibition": 7,
+        "artwork": 6,
+        "masterpiece": 6,
+
+        # Music and entertainment
+        "music": 6,
+        "musician": 6,
+        "musicians": 6,
+        "singer": 6,
+        "singers": 6,
+        "song": 5,
+        "songs": 5,
+        "album": 5,
+        "concert": 7,
+        "live performance": 7,
+        "dance": 6,
+        "dancer": 6,
+        "dancers": 6,
+        "choreography": 6,
+
+        # Movies and cinema
+        "film": 6,
+        "films": 6,
+        "movie": 6,
+        "movies": 6,
+        "cinema": 7,
+        "actor": 5,
+        "actress": 5,
+        "director": 5,
+        "filmmaker": 6,
+        "documentary": 5,
+        "bollywood": 7,
+        "hollywood": 7,
+
+        # Literature and books
+        "literature": 7,
+        "literary": 6,
+        "author": 5,
+        "authors": 5,
+        "novel": 6,
+        "novels": 6,
+        "poetry": 7,
+        "poem": 6,
+        "poet": 6,
+        "writer": 5,
+        "writers": 5,
+        "book": 4,
+        "books": 4,
+        "storytelling": 6,
+
+        # Culture and heritage
+        "culture": 7,
+        "cultural": 7,
+        "heritage": 7,
+        "tradition": 6,
+        "traditions": 6,
+        "traditional art": 7,
+        "folk art": 7,
+        "folk music": 7,
+        "festival": 5,
+        "festivals": 5,
+        "craft": 6,
+        "crafts": 6,
+        "handicraft": 7,
+        "handicrafts": 7,
+        "architecture": 6,
+        "historical monument": 6,
+        "classical dance": 7,
+        "classical music": 7,
+        "performing arts": 8,
+        "cultural heritage": 8
+    },
 }
 
 
@@ -409,37 +520,60 @@ def extract_text(image):
         image.size
     )
 
-    # Convert to grayscale
     gray = image.convert("L")
 
-    # Improve contrast
     gray = ImageEnhance.Contrast(
         gray
     ).enhance(2.5)
 
-    # Sharpen
     gray = gray.filter(
         ImageFilter.SHARPEN
     )
 
     print("\nRunning OCR...")
 
-    # Single OCR pass
-    text = pytesseract.image_to_string(
+    text1 = pytesseract.image_to_string(
         gray,
         config="--psm 3"
     )
 
-    # Clean OCR text
-    text = clean_ocr_text(text)
+    text2 = pytesseract.image_to_string(
+        gray,
+        config="--psm 6"
+    )
 
-    print("\nOCR completed.")
-    print("OCR length:", len(text))
+    text3 = pytesseract.image_to_string(
+        gray,
+        config="--psm 11"
+    )
 
-    if len(text) < 30:
-        print("Warning: Very little text was extracted.")
+    text1 = clean_ocr_text(text1)
+    text2 = clean_ocr_text(text2)
+    text3 = clean_ocr_text(text3)
 
-    return text.strip()
+    print("\nOCR lengths:")
+    print("PSM 3:", len(text1))
+    print("PSM 6:", len(text2))
+    print("PSM 11:", len(text3))
+
+    candidates = [
+        text1,
+        text2,
+        text3
+    ]
+
+    candidates = [
+        x for x in candidates
+        if len(x) >= 30
+    ]
+
+    if not candidates:
+        return ""
+
+    return max(
+        candidates,
+        key=len
+    )
 
 
 # ============================================================
